@@ -14,6 +14,10 @@ from .sandbox import TOKEN_BUCKET_ACCEPTANCE
 from .schemas import CodeArtifact, QAReport, SpecArtifact
 
 MAX_ATTEMPTS = 4
+TOKEN_BUCKET_INTERFACES = (
+    "TokenBucket(capacity: int, refill_rate: float, clock: Callable[[], int])\n"
+    "TokenBucket.try_consume(self, tokens: int = 1) -> bool"
+)
 
 
 class SquadState(TypedDict):
@@ -54,7 +58,11 @@ def build_graph(
         model = ChatOpenAI(model=model_name or os.getenv("OPENAI_MODEL", "gpt-4o-mini"))
 
     def spec_node(state: SquadState) -> dict[str, SpecArtifact]:
-        return {"spec": write_spec(model, state["feature_request"])}
+        spec = write_spec(model, state["feature_request"])
+        if token_bucket_acceptance:
+            # The fixed suite defines the built-in demo's public interface.
+            spec = spec.model_copy(update={"interfaces": TOKEN_BUCKET_INTERFACES})
+        return {"spec": spec}
 
     def coder_node(state: SquadState) -> dict[str, CodeArtifact]:
         spec = state.get("spec")
