@@ -1,0 +1,17 @@
+# Python-generated files
+__pycache__/
+.pytest_cache/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+.env
+**/.streamlit/secrets.toml
+
+# Local Step 4 reproduction fixtures
+/.step4-fixtures/
